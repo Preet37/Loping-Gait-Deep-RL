@@ -1,0 +1,91 @@
+<mujoco model="inchworm_v5_snail">
+  <compiler angle="degree" coordinate="local"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" iterations="50" tolerance="1e-4"/>
+
+  <visual>
+    <headlight ambient="0.35 0.35 0.35" diffuse="0.5 0.5 0.5" specular="0.2 0.2 0.2"/>
+    <quality shadowsize="4096" offsamples="8"/>
+    <map shadowclip="3"/>
+    <global offwidth="1280" offheight="720" azimuth="120" elevation="-18"/>
+  </visual>
+
+  <asset>
+    <!-- soft gradient sky -->
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.55 0.68 0.86" rgb2="0.12 0.16 0.26" width="512" height="512"/>
+    <!-- subtle ground for depth/motion reference -->
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.30 0.34 0.40" rgb2="0.24 0.28 0.34" width="512" height="512"/>
+    <material name="ground" texture="grid" texrepeat="14 14" texuniform="true" reflectance="0.12" specular="0.2" shininess="0.2"/>
+
+    <!-- glossy "moist" skin materials -->
+    <material name="skin_body" rgba="0.55 0.78 0.45 1" specular="0.7" shininess="0.55" reflectance="0.08"/>
+    <material name="skin_anchor" rgba="0.86 0.52 0.30 1" specular="0.8" shininess="0.6" reflectance="0.1"/>
+    <material name="skin_head" rgba="0.62 0.84 0.50 1" specular="0.85" shininess="0.7" reflectance="0.12"/>
+    <material name="eye" rgba="0.05 0.05 0.07 1" specular="1.0" shininess="1.0"/>
+    <material name="stalk" rgba="0.62 0.84 0.50 1" specular="0.6" shininess="0.5"/>
+  </asset>
+
+  <default>
+    <!-- collision capsules: smooth, overlapping; low default friction (belly/medial) -->
+    <geom type="capsule" size="0.05" mass="0.15" priority="1" condim="3"
+          friction="0.05 0.005 0.0001" material="skin_body"/>
+    <joint type="hinge" axis="0 1 0" damping="1.0" armature="0.08"/>
+    <motor ctrlrange="-1 1" gear="14"/>
+    <!-- decorative, non-colliding geoms -->
+    <default class="visual">
+      <geom contype="0" conaffinity="0" mass="0" group="1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="1.5 -2.5 4.0" dir="-0.3 0.5 -1" diffuse="0.9 0.9 0.85" specular="0.3 0.3 0.3" castshadow="true"/>
+    <light pos="-2 2 3" dir="0.4 -0.4 -1" diffuse="0.25 0.28 0.35" castshadow="false"/>
+
+    <geom type="plane" size="100 4 0.1" material="ground" friction="1.5 0.01 0.0001" priority="0"/>
+
+    <body name="link1_tail" pos="0 0 0.05">
+      <joint name="root_x" type="slide" axis="1 0 0" damping="0.05"/>
+      <joint name="root_z" type="slide" axis="0 0 1" damping="0.5"/>
+      <joint name="root_pitch" type="hinge" axis="0 1 0" damping="1.0"/>
+      <!-- TAIL ANCHOR: high friction + grip mass; tapered rounded tip -->
+      <geom name="g_tail" type="capsule" fromto="-0.085 0 0  0.105 0 0" size="0.046"
+            material="skin_anchor" friction="3.0 0.02 0.0001" mass="0.45"/>
+      <geom class="visual" type="sphere" pos="-0.10 0 0" size="0.035" material="skin_anchor"/>
+
+      <body name="link2" pos="0.2 0 0">
+        <joint name="j1" range="-100 0" limited="true"/>
+        <geom name="g2" fromto="-0.105 0 0  0.105 0 0" size="0.052"/>
+
+        <body name="link3_belly" pos="0.2 0 0">
+          <joint name="j2" range="0 140" limited="true"/>
+          <geom name="g_belly" fromto="-0.105 0 0  0.105 0 0" size="0.055"/>
+
+          <body name="link4" pos="0.2 0 0">
+            <joint name="j3" range="0 140" limited="true"/>
+            <geom name="g4" fromto="-0.105 0 0  0.105 0 0" size="0.052"/>
+
+            <body name="link5_head" pos="0.2 0 0">
+              <joint name="j4" range="-100 0" limited="true"/>
+              <!-- HEAD ANCHOR: high friction + grip mass -->
+              <geom name="g_head" type="capsule" fromto="-0.105 0 0  0.075 0 0" size="0.05"
+                    material="skin_head" friction="3.0 0.02 0.0001" mass="0.45"/>
+              <!-- snail head bulb + eye stalks + eyes (decorative) -->
+              <geom class="visual" type="ellipsoid" pos="0.10 0 0.005" size="0.075 0.055 0.058" material="skin_head"/>
+              <geom class="visual" type="capsule" fromto="0.11 0.028 0.05  0.145 0.04 0.135" size="0.012" material="stalk"/>
+              <geom class="visual" type="capsule" fromto="0.11 -0.028 0.05  0.145 -0.04 0.135" size="0.012" material="stalk"/>
+              <geom class="visual" type="sphere" pos="0.15 0.043 0.15" size="0.02" material="eye"/>
+              <geom class="visual" type="sphere" pos="0.15 -0.043 0.15" size="0.02" material="eye"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="m1" joint="j1"/>
+    <motor name="m2" joint="j2"/>
+    <motor name="m3" joint="j3"/>
+    <motor name="m4" joint="j4"/>
+  </actuator>
+</mujoco>

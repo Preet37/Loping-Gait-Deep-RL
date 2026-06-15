@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Verbose terminal logs (CSV in logs/ is kept)
+train_run*.log
+
+# Local editor / IDE
+.idea/
+.vscode/
